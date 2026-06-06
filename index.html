@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>西尾市交流会 チェックリスト</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,'Hiragino Sans',sans-serif;background:#f0f4f8;overscroll-behavior:none;}
+.header{background:#fff;border-bottom:1px solid #e0e0e0;padding:12px 14px;position:sticky;top:0;z-index:10;}
+.header h1{font-size:13px;font-weight:700;color:#1a3a5c;line-height:1.5;margin-bottom:8px;}
+.prog-text{font-size:12px;color:#666;margin-bottom:5px;}
+.prog-bar{height:7px;background:#e0e0e0;border-radius:4px;overflow:hidden;margin-bottom:8px;}
+.prog-fill{height:100%;background:#1D9E75;border-radius:4px;transition:width 0.3s;}
+.reset-btn{font-size:12px;color:#c0392b;background:none;border:1px solid #c0392b;border-radius:16px;padding:4px 14px;cursor:pointer;}
+.seat-group{padding:10px 14px 0;}
+.seat-label{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#185FA5;background:#E6F1FB;border-radius:20px;padding:3px 12px;margin-bottom:7px;}
+.card{background:#fff;border:1px solid #e8e8e8;border-radius:14px;padding:12px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px;cursor:pointer;transition:background 0.12s;}
+.card.done{background:#e1f5ee;border-color:#5DCAA5;}
+.cb{width:28px;height:28px;min-width:28px;border:2px solid #ccc;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-top:1px;background:#fff;transition:all 0.12s;}
+.card.done .cb{background:#1D9E75;border-color:#1D9E75;}
+.ck{display:none;width:15px;height:15px;}
+.card.done .ck{display:block;}
+.info{flex:1;min-width:0;}
+.row1{display:flex;align-items:baseline;gap:5px;margin-bottom:2px;}
+.no{font-size:11px;color:#aaa;min-width:18px;}
+.name{font-size:16px;font-weight:700;color:#111;}
+.company{font-size:12px;color:#555;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.role{font-size:11px;color:#999;margin-bottom:3px;}
+.biz{font-size:11px;color:#666;line-height:1.5;}
+.pad{height:20px;}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>第1回 西尾市5者連携<br>ビジネス交流会 参加者チェックリスト</h1>
+  <div class="prog-text" id="pt">0 / 60 チェック済み</div>
+  <div class="prog-bar"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+  <button class="reset-btn" onclick="resetAll()">リセット</button>
+</div>
+<div id="list"></div>
+<div class="pad"></div>
+<script>
+const data=[
+{no:1,seat:"A",name:"坂田　みづほ",company:"OJIN SPA",role:"代表",biz:"女性のための変化を感じるケアと癒しのウェルネスサロン"},
+{no:2,seat:"A",name:"小坂　奈津希",company:"小坂奈津希",role:"-",biz:"西尾市特化のInstagramを活用したPR動画制作・運用代行"},
+{no:3,seat:"A",name:"川添　若恵",company:"美容室チェルシーピア",role:"代表",biz:"自然派美容と和装着付けを通じて、髪・肌・心を整え、本来の美しさを引き出す美容室"},
+{no:4,seat:"A",name:"稲垣　米実",company:"フロウナチュラルスパ",role:"代表",biz:"リラクゼーション業。もみほぐしを中心に自サロン・出張での整体・企業様向けリラクゼーションを展開中"},
+{no:5,seat:"A",name:"尾崎　美波",company:"モズデザイン",role:"代表",biz:"ロゴ制作をはじめ名刺・チラシ・ポスター・パンフレット・カタログ・パッケージなどグラフィックデザイン制作業"},
+{no:6,seat:"B",name:"長谷　康三朗",company:"お茶のながや",role:"営業、広報",biz:"西尾市吉良町の自園産「吉良茶」の栽培・製造・販売。普通蒸しかぶせ茶専門店"},
+{no:7,seat:"B",name:"榊原　利夫",company:"株式会社榊原リアルド",role:"代表取締役",biz:"不動産賃貸業および賃貸経営コンサルタント"},
+{no:8,seat:"B",name:"光﨑　和也",company:"111STUDIO",role:"代表",biz:"映像制作、写真、イベント、ドローン"},
+{no:9,seat:"B",name:"中村　咲季",company:"巻き爪専門店hamitill",role:"代表",biz:"巻き爪だけでなく足首から下の幅広いトラブルに対応。サロン施術とネイリスト向け実践型技術講座"},
+{no:10,seat:"B",name:"田口　芳子",company:"Refine_healthcare",role:"代表",biz:"企業の健康管理、ストレスチェック実施"},
+{no:11,seat:"C",name:"岡田　崇",company:"おそうじ革命西尾上横須賀店",role:"店舗責任者",biz:"エアコンクリーニングや水回りなどのハウスクリーニング全般、店舗清掃"},
+{no:12,seat:"C",name:"内藤　千佳",company:"Glanz（グランツ）",role:"代表",biz:"接客、カウンセリング、施術、商品提案"},
+{no:13,seat:"C",name:"加藤　賢司",company:"日本薬用植物研究所",role:"代表",biz:"サプリメント、化粧品、健康機器等"},
+{no:14,seat:"C",name:"加藤　邦友",company:"株式会社ハズコウ",role:"代表取締役",biz:"カーテンの卸売"},
+{no:15,seat:"C",name:"髙岡　桃花",company:"ももかさんのキッチンカー",role:"代表",biz:"自家製スパイスカレーと季節のドリンクを提供するキッチンカー事業"},
+{no:16,seat:"D",name:"神谷　由起子",company:"有限会社カミヤ事務器",role:"社員",biz:"事務用品、事務機器、オフィス家具、ソフトウェアなどの販売"},
+{no:17,seat:"D",name:"古武　一貴",company:"株式会社Switch",role:"代表取締役",biz:"店舗やオフィスの設計・デザイン・施工と、ブランディングやグラフィックデザインなど"},
+{no:18,seat:"D",name:"山本　将博",company:"大日メンテナンス株式会社",role:"代表取締役",biz:"新築注文住宅・リフォーム・店舗改装"},
+{no:19,seat:"D",name:"細川　大悟",company:"有限会社ホソカワ建装",role:"代表",biz:"内装工事、LGS工事、ボード工事"},
+{no:20,seat:"D",name:"中根　大貴",company:"有限会社ロードクリエイト",role:"平社員",biz:"コンクリート製品・土木資材・エクステリアの設計、販売、施工"},
+{no:21,seat:"E",name:"杉浦　拓雄",company:"株式会社旭木型製作所",role:"代表取締役",biz:"砂型アルミ鋳造用木型製作、金属プレス用木型・治具製作、3Dデータ製作"},
+{no:22,seat:"E",name:"加藤　大典",company:"株式会社表屋",role:"取締役副社長",biz:"システム開発やネットワーク構築などのデジタルソリューション業、オフィスソリューション業"},
+{no:23,seat:"E",name:"秋山　二允",company:"ZERO FARM",role:"代表",biz:"キュウリ、タマネギ、トウモロコシ、ニンニクの生産・販売、無添加加工品の販売"},
+{no:24,seat:"E",name:"武井　智史",company:"ナイスライフ",role:"代表",biz:"ペットを飼ってる方向けのフロアーコーティング業、清掃全般"},
+{no:25,seat:"E",name:"山﨑　直哉",company:"株式会社フィジカルケア",role:"代表取締役",biz:"足部特化の整体業。足部整体、オーダーメイドインソール販売"},
+{no:26,seat:"F",name:"坂部　由佳",company:"オフィス・ゆか",role:"代表",biz:"社会保険労務士、ストレングスファインダーを使ったコーチング、研修講師、YouTube情報発信"},
+{no:27,seat:"F",name:"榊原　雄一",company:"カリツー株式会社",role:"次長",biz:"主に自動車部品輸送を中心とした物流業"},
+{no:28,seat:"F",name:"本田　正樹",company:"佐川急便株式会社",role:"課長",biz:"個人・法人向けの荷物を全国に集荷・配送する総合物流会社"},
+{no:29,seat:"F",name:"松岡　大介",company:"株式会社キャリアサバイバル",role:"代表取締役",biz:"製造業に向けたAI促進、DX事業"},
+{no:30,seat:"F",name:"堀野　真嗣",company:"株式会社トーキ",role:"営業主任",biz:"人材派遣を中心に外国人材（特定技能）の登録支援機関、外国人材に特化した人材紹介サービス"},
+{no:31,seat:"G",name:"小倉　明子",company:"Akiko English & Beauty Coaching",role:"代表",biz:"英語×美容習慣化コーチング（親子英語・美容食育・インバウンド対応支援）"},
+{no:32,seat:"G",name:"甲田　敏",company:"ごりら自動車",role:"代表",biz:"タイヤが2輪以上付いてたら何とかする自動車整備業"},
+{no:33,seat:"G",name:"佐藤　史篤",company:"株式会社nado",role:"代表取締役",biz:"BtoB案件を主軸に広告戦略、デザイン戦略、企画設計、WEBデザイン、システム設計"},
+{no:34,seat:"G",name:"川下　久美子",company:"ミルキー☆ウェイ",role:"代表",biz:"カラオケを中心に「第3の居場所づくり」。フードロス削減を意識した軽食・飲食の提供"},
+{no:35,seat:"G",name:"鈴木　洋平",company:"株式会社ライク・ア・マジックアワー",role:"代表取締役",biz:"シニア・障がい者のための旅行専門観光福祉タクシー事業"},
+{no:36,seat:"H",name:"鈴木　健次",company:"株式会社グランアーキテクツ一級建築士事務所",role:"代表取締役",biz:"非住宅建築物を主体とした建築設計事務所。オフィス・店舗・工場の設計に強み"},
+{no:37,seat:"H",name:"川田　達紀",company:"コネクタービジョン株式会社",role:"代表取締役",biz:"経営者交流会のプロデュース、運営、交流会情報雑誌「コネクタービジョン」の作成"},
+{no:38,seat:"H",name:"小林　博隆",company:"小林工務店株式会社",role:"専務",biz:"注文住宅、リフォーム一式"},
+{no:39,seat:"H",name:"松本　康佑",company:"株式会社大和建設",role:"営業",biz:"注文住宅、規格住宅、リフォーム"},
+{no:40,seat:"H",name:"渡邊　翼",company:"FUN-CREATE株式会社",role:"取締役COO",biz:"オリジナルグッズの製造販売、Webサイト制作・SEO対策・RPA導入支援・経営コンサルティング"},
+{no:41,seat:"I",name:"安部　和正",company:"Ad Piece",role:"代表",biz:"基幹システムの開発を中心に、幅広い業務課題に対応したシステム構築"},
+{no:42,seat:"I",name:"長坂　翔",company:"吉良オイルセンター株式会社",role:"取締役 店舗統括部長",biz:"石油製品販売、タイヤ販売・保管、車検・整備、中古車販売、カーコーティング、燃料油配達など"},
+{no:43,seat:"I",name:"十文字　眞輝",company:"FUN-Biz Consulting 中小企業診断士事務所",role:"代表",biz:"経営コンサル"},
+{no:44,seat:"I",name:"中根　隆",company:"Moments Share合同会社",role:"代表",biz:"AIやRPAを活用した業務効率化（DX）"},
+{no:45,seat:"I",name:"杉浦　水基",company:"メイティックス株式会社",role:"業務部営業課 主任",biz:"自動車部品を扱い、複雑形状の部品を高い精度で加工できる技術力を持つ会社"},
+{no:46,seat:"J",name:"朝岡　理恵子",company:"Asaoka Design",role:"代表",biz:"チラシ・名刺・会社案内などの印刷物から、ホームページ・バナーなどのWeb制作まで一貫対応"},
+{no:47,seat:"J",name:"長谷　敦美",company:"Welina Support",role:"代表",biz:"事務代行、アシスタントサポート、フォトアイテム作成代行などのサポート"},
+{no:48,seat:"J",name:"服部　伸治",company:"株式会社キャラック",role:"専務",biz:"胡蝶蘭の生産・卸・小売（通販と店舗）販売、植木鉢・その他資材卸し"},
+{no:49,seat:"J",name:"杉本　和博",company:"K&K",role:"個人事業主",biz:"自動車部品製造治具の製作、組付、塗装、製缶、精度測定"},
+{no:50,seat:"J",name:"霍田　茜",company:"Lino'a Beauty salon",role:"オーナー",biz:"アイラッシュ・まつ毛パーマ・アイブロウなどのお目元周りの施術・エクソソームを使った発毛・育毛"},
+{no:51,seat:"K",name:"荒川　孝之",company:"あらかわさん家の福祉タクシー",role:"代表",biz:"福祉タクシー"},
+{no:52,seat:"K",name:"石倉　満",company:"株式会社ツアーコミュニケーションズ",role:"代表取締役",biz:"旅行業（国内旅行・海外旅行・訪日旅行）、通訳派遣"},
+{no:53,seat:"K",name:"中川　慶人",company:"たかなる教室",role:"代表",biz:"子供向けプログラミング教室、無人島貸出、イベント企画・運営"},
+{no:54,seat:"K",name:"倉内　直行",company:"なっきードリームコーチング",role:"代表",biz:"英語×習慣化コーチング（小中高生・親子・社会人向け英語／企業英語研修）"},
+{no:55,seat:"K",name:"福岡　翼",company:"NPO法人ハートネット西尾",role:"事務局長",biz:"障害福祉サービス（障害者の相談支援、生活支援、働く支援）、障害者啓発事業、障害雇用等の企業支援"},
+{no:56,seat:"L",name:"岩瀬　章",company:"株式会社リッチ",role:"代表取締役",biz:"インターネット通販でアパレル、雑貨、食品の販売"},
+{no:57,seat:"L",name:"岩田　典子",company:"iloma",role:"個人事業主",biz:"パーソナルトレーニング、個別食事指導（ダイエット・健康・不調改善）、栄養講座、食育活動"},
+{no:58,seat:"L",name:"大場　佳苗",company:"かんちゃん式筋膜セルフケア",role:"個人事業主",biz:"健康講座、教室、レジン講座、教室"},
+{no:59,seat:"L",name:"山口　太一",company:"T-1 design",role:"代表",biz:"【グラフィックデザイナー】名刺／チラシ／ポスター／ロゴ／パッケージ／看板／パンフレット／HP／バナー等の制作"},
+{no:60,seat:"L",name:"井東　志帆",company:"株式会社LIStro",role:"美容部員",biz:"トータルエステティックサロン"},
+];
+const checked={};
+function updateProg(){
+  const n=Object.values(checked).filter(Boolean).length;
+  document.getElementById('pt').textContent=n+' / 60 チェック済み';
+  document.getElementById('pf').style.width=(n/60*100)+'%';
+}
+function toggle(no){
+  checked[no]=!checked[no];
+  const card=document.getElementById('c'+no);
+  if(checked[no])card.classList.add('done');
+  else card.classList.remove('done');
+  updateProg();
+}
+function resetAll(){
+  if(!confirm('チェックをすべてリセットしますか？'))return;
+  Object.keys(checked).forEach(k=>checked[k]=false);
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('done'));
+  updateProg();
+}
+function render(){
+  const seats=[...new Set(data.map(d=>d.seat))];
+  const list=document.getElementById('list');
+  seats.forEach(seat=>{
+    const sec=document.createElement('div');
+    sec.className='seat-group';
+    sec.innerHTML='<div class="seat-label">座席 '+seat+'</div>';
+    data.filter(d=>d.seat===seat).forEach(d=>{
+      const card=document.createElement('div');
+      card.className='card';
+      card.id='c'+d.no;
+      card.onclick=()=>toggle(d.no);
+      card.innerHTML=
+        '<div class="cb"><svg class="ck" viewBox="0 0 15 15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7.5 6,11.5 13,3.5"/></svg></div>'+
+        '<div class="info">'+
+          '<div class="row1"><span class="no">'+d.no+'</span><span class="name">'+d.name+'</span></div>'+
+          '<div class="company">'+d.company+'</div>'+
+          '<div class="role">'+d.role+'</div>'+
+          '<div class="biz">'+d.biz+'</div>'+
+        '</div>';
+      sec.appendChild(card);
+    });
+    list.appendChild(sec);
+  });
+}
+render();
+updateProg();
+</script>
+</body>
+</html>
